@@ -95,7 +95,7 @@ jobs:
     runs-on: ${{ matrix.conf.os }}
     timeout-minutes: 360
     container:
-      image: ${{ contains(matrix.conf.bld, 'gcc-latest') && 'fedora:latest' || 'ubuntu:24.04' }}
+      image: ${{ contains(matrix.conf.bld, 'gcc-latest') && 'fedora:latest' || 'ubuntu:26.04' }}
 
     steps:
       - &CHECKOUT_BC
@@ -114,11 +114,11 @@ jobs:
       - name: Install clang (Ubuntu)
         if: "!contains(matrix.conf.bld, 'gcc-latest')"
         run: |
-          apt-get update && apt-get install -y software-properties-common curl
-          curl "https://apt.llvm.org/llvm-snapshot.gpg.key" | apt-key add -
+          apt-get update && apt-get install -y curl gpg
+          curl --fail --location "https://apt.llvm.org/llvm-snapshot.gpg.key" | gpg --dearmor --yes -o /etc/apt/keyrings/llvm-snapshot.gpg
           . /etc/os-release
-          REPO="deb http://apt.llvm.org/${VERSION_CODENAME} llvm-toolchain-${VERSION_CODENAME} main"
-          add-apt-repository -y "${REPO}"
+          REPO="deb [signed-by=/etc/apt/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/${VERSION_CODENAME} llvm-toolchain-${VERSION_CODENAME} main"
+          echo "${REPO}" > /etc/apt/sources.list.d/llvm.list
           apt-get update
           LLVM_VERSION=$( apt-cache search --names-only '^clang-[0-9]+$' | sort --version-sort | tail -1 | cut -f1 -d" " | cut -f2 -d"-" )
           echo "LLVM_VERSION=${LLVM_VERSION}" >> "$GITHUB_ENV"
