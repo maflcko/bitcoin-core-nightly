@@ -169,7 +169,8 @@ jobs:
           cmake -B bld \
             ${{ matrix.conf.bld }} \
             --preset=dev-mode \
-            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON
 
       - &BLD
         name: Build
@@ -388,6 +389,7 @@ jobs:
             -DCMAKE_C_COMPILER=clang-19 \
             -DCMAKE_CXX_COMPILER='clang++-19;-stdlib=libc++' \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -425,6 +427,7 @@ jobs:
             -DCMAKE_C_COMPILER=gcc-12 \
             -DCMAKE_CXX_COMPILER=g++-12 \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -454,6 +457,7 @@ jobs:
             -DAPPEND_CXXFLAGS="-Wno-error=stringop-overflow" \
             -DWITH_USDT=OFF \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -481,6 +485,7 @@ jobs:
             --preset=dev-mode \
             -DWITH_USDT=OFF \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -508,6 +513,7 @@ jobs:
             --preset=dev-mode \
             -DAPPEND_CXXFLAGS="-Wno-error=stringop-overflow" \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -535,6 +541,7 @@ jobs:
             --preset=dev-mode \
             -DAPPEND_CXXFLAGS="-Wno-error=stringop-overflow" \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON
 
       - *BLD
@@ -560,6 +567,7 @@ jobs:
         run: |
           cmake -B bld \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
+            -DCMAKE_LINK_WARNING_AS_ERROR=ON \
             -DWITH_CCACHE=ON \
             -DBUILD_FOR_FUZZING=ON \
             -DSANITIZERS=fuzzer \
