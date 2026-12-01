@@ -417,13 +417,13 @@ jobs:
             python3 python3-zmq libzmq3-dev \
             libboost-dev libsqlite3-dev systemtap-sdt-dev \
             libcapnp-dev capnproto libqrencode-dev \
-            qt6-tools-dev qt6-l10n-tools qt6-base-dev \
+            libgl-dev qt6-tools-dev-tools qt6-tools-dev qt6-l10n-tools qt6-base-dev \
             g++-12 clang llvm libc++-dev libc++abi-dev mold
 
       - name: Generate buildsystem
         run: |
           cmake -B bld \
-            --preset=dev-mode -DBUILD_GUI=OFF -DENABLE_IPC=OFF \
+            --preset=dev-mode -DBUILD_GUI=ON -DENABLE_IPC=OFF \
             -DCMAKE_C_COMPILER=gcc-12 \
             -DCMAKE_CXX_COMPILER=g++-12 \
             -DCMAKE_COMPILE_WARNING_AS_ERROR=ON \
