@@ -157,7 +157,7 @@ jobs:
           dnf -y copr enable jwakely/gcc-latest
           dnf -y install gcc-latest
           echo
-          /opt/gcc-latest/bin/g++ --version
+          /opt/gcc-latest/bin/g++ --verbose
 
       - name: Apply matrix adjustments
         if: ${{ matrix.conf.task_adjustments != '' }}
