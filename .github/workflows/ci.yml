@@ -633,6 +633,19 @@ jobs:
     steps:
       - *CHECKOUT_BC
 
+      - &SETUP_MACOS_ROUTABLE_TEST_ADDRESSES
+        name: Set up routable addresses for functional tests
+        run: |
+          interface="$(route -n get default | awk '/interface:/{print $2}')"
+          if [[ -z "$interface" ]]; then
+            echo "Could not find the default network interface" >&2
+            exit 1
+          fi
+          sudo ifconfig "$interface" 11.11.255.5/32 alias
+          sudo ifconfig "$interface" inet6 1111:1111:ffff::5/128 alias
+          echo "BIND_TEST_ROUTABLE_IPV4=11.11.255.5" >> "$GITHUB_ENV"
+          echo "BIND_TEST_ROUTABLE_IPV6=1111:1111:ffff::5" >> "$GITHUB_ENV"
+
       - name: Download built executables
         uses: actions/download-artifact@v4
         with:
@@ -644,37 +657,19 @@ jobs:
       - name: Run bitcoind
         run: ./bin/bitcoind -version
 
-      - name: Run Qt unit tests
-        run: ./bin/test_bitcoin-qt
+      - name: Install uv
+        run: brew install --quiet uv
+
+      - name: Prepare test environment
+        run: python3 .github/ci-macos-cross.py prepare_tests
 
       - name: Run unit tests
-        run: |
-          ./bin/test_bitcoin -l test_suite
-          ./src/secp256k1/bin/exhaustive_tests
-          ./src/secp256k1/bin/noverify_tests
-          ./src/secp256k1/bin/tests
-          ./src/univalue/object
-          ./src/univalue/unitester
-
-      - name: Adjust paths in test/config.ini
-        run: |
-          mv test/with_sanitizer_env.py.in test/with_sanitizer_env.py
-          sed -i '' "s|^SRCDIR=.*|SRCDIR=${{ github.workspace }}|" test/config.ini
-          sed -i '' "s|^BUILDDIR=.*|BUILDDIR=${{ github.workspace }}|" test/config.ini
-          sed -i '' "s|^RPCAUTH=.*|RPCAUTH=${{ github.workspace }}/share/rpcauth/rpcauth.py|" test/config.ini
-          cat test/config.ini
-
-      - name: Set previous release directory
-        run: |
-          echo "PREVIOUS_RELEASES_DIR=${{ runner.temp }}/previous_releases" >> "$GITHUB_ENV"
-
-      - name: Get previous releases
-        run: ./test/get_previous_releases.py --target-dir $PREVIOUS_RELEASES_DIR
+        run: python3 .github/ci-macos-cross.py run_unit_tests
 
       - name: Run functional tests
         env:
-          TEST_RUNNER_EXTRA: ${{ github.event_name != 'pull_request' && '--extended' || '' }}
-        run: python3 test/functional/test_runner.py --jobs $(sysctl -n hw.ncpu) --quiet --tmpdirprefix="$RUNNER_TEMP" --combinedlogslen=99999999 --timeout-factor=$TEST_RUNNER_TIMEOUT_FACTOR $TEST_RUNNER_EXTRA
+          TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} ${{ github.event_name != 'pull_request' && '--extended' || '' }}"
+        run: python3 .github/ci-macos-cross.py run_functional_tests
 
   mac-cross:
     name: 'Linux->macOS cross, no tests'
@@ -729,6 +724,8 @@ jobs:
     steps:
       - *CHECKOUT_BC
 
+      - *SETUP_MACOS_ROUTABLE_TEST_ADDRESSES
+
       - name: Download built executables
         uses: actions/download-artifact@v4
         with:
@@ -740,34 +737,16 @@ jobs:
       - name: Run bitcoind
         run: ./bin/bitcoind -version
 
-      - name: Run Qt unit tests
-        run: ./bin/test_bitcoin-qt
+      - name: Install uv
+        run: brew install --quiet uv
+
+      - name: Prepare test environment
+        run: python3 .github/ci-macos-cross.py prepare_tests
 
       - name: Run unit tests
-        run: |
-          ./bin/test_bitcoin -l test_suite
-          ./src/secp256k1/bin/exhaustive_tests
-          ./src/secp256k1/bin/noverify_tests
-          ./src/secp256k1/bin/tests
-          ./src/univalue/object
-          ./src/univalue/unitester
-
-      - name: Adjust paths in test/config.ini
-        run: |
-          mv test/with_sanitizer_env.py.in test/with_sanitizer_env.py
-          sed -i '' "s|^SRCDIR=.*|SRCDIR=${{ github.workspace }}|" test/config.ini
-          sed -i '' "s|^BUILDDIR=.*|BUILDDIR=${{ github.workspace }}|" test/config.ini
-          sed -i '' "s|^RPCAUTH=.*|RPCAUTH=${{ github.workspace }}/share/rpcauth/rpcauth.py|" test/config.ini
-          cat test/config.ini
-
-      - name: Set previous release directory
-        run: |
-          echo "PREVIOUS_RELEASES_DIR=${{ runner.temp }}/previous_releases" >> "$GITHUB_ENV"
-
-      - name: Get previous releases
-        run: ./test/get_previous_releases.py --target-dir $PREVIOUS_RELEASES_DIR
+        run: python3 .github/ci-macos-cross.py run_unit_tests
 
       - name: Run functional tests
         env:
-          TEST_RUNNER_EXTRA: ${{ github.event_name != 'pull_request' && '--extended' || '' }}
-        run: python3 test/functional/test_runner.py --jobs $(sysctl -n hw.ncpu) --quiet --tmpdirprefix="$RUNNER_TEMP" --combinedlogslen=99999999 --timeout-factor=$TEST_RUNNER_TIMEOUT_FACTOR $TEST_RUNNER_EXTRA
+          TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} ${{ github.event_name != 'pull_request' && '--extended' || '' }}"
+        run: python3 .github/ci-macos-cross.py run_functional_tests
