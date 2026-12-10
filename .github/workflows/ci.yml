@@ -15,28 +15,28 @@ jobs:
       fail-fast: false
       matrix:
           conf:
-            - bld: -DAPPEND_CXXFLAGS="-O3 -g2"       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="clang-${LLVM_VERSION}" -DCMAKE_CXX_COMPILER="clang++-${LLVM_VERSION};-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG" -DSANITIZERS=thread -DBUILD_GUI=OFF   -DCMAKE_CXX_FLAGS="-O3 -g2 ${LIBCXX_FLAGS} -pthread -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"   -DCMAKE_C_FLAGS="-O3 -g2 -pthread"
+            - bld: -DAPPEND_CXXFLAGS="-O3 -g2"       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="clang-${LLVM_VERSION}" -DCMAKE_CXX_COMPILER="clang++-${LLVM_VERSION};-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG" -DSANITIZERS=thread -DBUILD_GUI=OFF -DENABLE_IPC=OFF   -DCMAKE_CXX_FLAGS="-O3 -g2 ${LIBCXX_FLAGS} -pthread -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"   -DCMAKE_C_FLAGS="-O3 -g2 -pthread"
 
               build_instrumented_libcxx: true
               task_adjustments: ''
-              desc: "libc++ DEBUG tsan"
+              desc: "libc++ DEBUG tsan (no gui,ipc)"
               test: fun,fuzz
               os: ubuntu-24.04
 
-            - bld: -DAPPEND_CXXFLAGS='-O3 -g2'       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="clang-${LLVM_VERSION}" -DCMAKE_CXX_COMPILER="clang++-${LLVM_VERSION}" -DSANITIZERS=thread -DBUILD_GUI=OFF
+            - bld: -DAPPEND_CXXFLAGS='-O3 -g2'       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="clang-${LLVM_VERSION}" -DCMAKE_CXX_COMPILER="clang++-${LLVM_VERSION}" -DSANITIZERS=thread -DBUILD_GUI=OFF -DENABLE_IPC=OFF
               task_adjustments: |
                 sed -i '/threadpool_tests\.cpp/d' src/test/CMakeLists.txt
-              desc: "clang tsan"
+              desc: "clang tsan (no gui,ipc)"
               test: fun
               os: ubuntu-24.04
 
-            - bld: -DAPPEND_CXXFLAGS='-O3 -g2'       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="/opt/gcc-latest/bin/gcc" -DCMAKE_CXX_COMPILER="/opt/gcc-latest/bin/g++;-static-libstdc++" -DSANITIZERS=thread -DBUILD_GUI=OFF -DAPPEND_CXXFLAGS="-O3 -g2 -Wno-error=maybe-uninitialized -Wno-error=array-bounds"
+            - bld: -DAPPEND_CXXFLAGS='-O3 -g2'       -DAPPEND_CFLAGS='-O3 -g2'       -DAPPEND_LDFLAGS='-O3 -g2'       -DCMAKE_BUILD_TYPE=Debug -DAPPEND_CPPFLAGS='-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES' -DCMAKE_C_COMPILER="/opt/gcc-latest/bin/gcc" -DCMAKE_CXX_COMPILER="/opt/gcc-latest/bin/g++;-static-libstdc++" -DSANITIZERS=thread -DBUILD_GUI=OFF -DENABLE_IPC=OFF -DAPPEND_CXXFLAGS="-O3 -g2 -Wno-error=maybe-uninitialized -Wno-error=array-bounds"
               task_adjustments: |
                 sed -i '/threadpool_tests\.cpp/d' src/test/CMakeLists.txt
                 dnf install -y libtsan
                 echo 'race:libQt6Core' >> test/sanitizer_suppressions/tsan
                 echo 'race:libQt6Test' >> test/sanitizer_suppressions/tsan
-              desc: "g++ tsan"
+              desc: "g++ tsan (no gui,ipc)"
               test: fun
               os: ubuntu-24.04
 
