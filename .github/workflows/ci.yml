@@ -593,6 +593,11 @@ jobs:
     steps:
       - *CHECKOUT_BC
 
+      - name: Enable Depends debug builds
+        run: |
+          echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          git --no-pager diff -U55
+
       - name: Configure environment
         uses: bitcoin/bitcoin/.github/actions/configure-environment@master
 
@@ -682,6 +687,11 @@ jobs:
 
     steps:
       - *CHECKOUT_BC
+
+      - name: Enable Depends debug builds
+        run: |
+          echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          git --no-pager diff -U55
 
       - name: Configure environment
         uses: bitcoin/bitcoin/.github/actions/configure-environment@master
