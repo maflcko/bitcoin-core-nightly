@@ -596,6 +596,7 @@ jobs:
       - name: Enable Depends debug builds
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
@@ -685,6 +686,7 @@ jobs:
       - name: Enable Depends debug builds
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
@@ -783,6 +785,7 @@ jobs:
       - name: Enable Depends debug builds
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
