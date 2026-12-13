@@ -581,10 +581,99 @@ jobs:
           git clone https://github.com/bitcoin-core/qa-assets --depth=1 ./qa-assets
           FUZZ_ENFORCE_REACHABILITY=1 ./bld/test/fuzz/test_runner.py -j $(nproc) -l DEBUG ./qa-assets/fuzz_corpora/
 
+  win-cross:
+    name: 'Linux->Windows cross, Depends DEBUG=1, no tests'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    env:
+      FILE_ENV: './ci/test/00_setup_env_win64.sh'
+      DANGER_CI_ON_HOST_FOLDERS: 1
+
+    steps:
+      - *CHECKOUT_BC
+
+      - name: Enable Depends debug builds
+        run: |
+          echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
+          git --no-pager diff -U55
+
+      - name: Configure environment
+        uses: bitcoin/bitcoin/.github/actions/configure-environment@master
+
+      - name: Restore caches
+        id: restore-cache
+        uses: bitcoin/bitcoin/.github/actions/cache/restore@master
+        with:
+          provider: gha
+
+      - name: Configure Docker
+        uses: bitcoin/bitcoin/.github/actions/configure-docker@master
+
+      - name: CI script
+        run: ./ci/test_run_all.sh
+
+      - name: Save caches
+        uses: bitcoin/bitcoin/.github/actions/cache/save@master
+        with:
+          provider: gha
+
+      - name: Upload built executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-cross-executables-${{ github.run_id }}
+          path: |
+            ${{ env.BASE_BUILD_DIR }}/bin/*.dll
+            ${{ env.BASE_BUILD_DIR }}/bin/*.exe
+            ${{ env.BASE_BUILD_DIR }}/src/secp256k1/bin/*.exe
+            ${{ env.BASE_BUILD_DIR }}/src/univalue/*.exe
+            ${{ env.BASE_BUILD_DIR }}/test/config.ini
+          if-no-files-found: error
+
+  win-native-test:
+    name: 'Windows, test cross-built Depends DEBUG=1'
+    runs-on: windows-2022
+    needs: win-cross
+    timeout-minutes: 120
+
+    env:
+      PYTHONUTF8: 1
+      TEST_RUNNER_TIMEOUT_FACTOR: 40
+
+    steps:
+      - *CHECKOUT_BC
+
+      - name: Download built executables
+        uses: actions/download-artifact@v4
+        with:
+          name: win-cross-executables-${{ github.run_id }}
+
+      - name: Run bitcoind.exe
+        run: py -3 .github/ci-windows-cross.py print_version
+
+      - name: Import Visual Studio env vars
+        run: py -3 .github/ci-windows.py "standard" github_import_vs_env
+
+      - name: Check imported DLLs
+        run: py -3 .github/ci-windows-cross.py check_imports
+
+      - name: Check executable manifests
+        run: py -3 .github/ci-windows-cross.py check_manifests
+
+      - name: Prepare Windows test environment
+        run: py -3 .github/ci-windows-cross.py prepare_tests
+
+      - name: Run unit tests
+        run: py -3 .github/ci-windows-cross.py run_unit_tests
+
+      - name: Run functional tests
+        env:
+          TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} ${{ github.event_name != 'pull_request' && '--extended' || '' }}"
+        run: py -3 .github/ci-windows-cross.py run_functional_tests
+
   mac-cross-intel:
     name: 'Linux->macOS Intel cross, no tests'
     runs-on: ubuntu-latest
-    if: ${{ vars.SKIP_BRANCH_PUSH != 'true' || github.event_name == 'pull_request' }}
 
     env:
       FILE_ENV: './ci/test/00_setup_env_mac_cross_intel.sh'
@@ -604,6 +693,8 @@ jobs:
       - name: Restore caches
         id: restore-cache
         uses: bitcoin/bitcoin/.github/actions/cache/restore@master
+        with:
+          provider: gha
 
       - name: Configure Docker
         uses: bitcoin/bitcoin/.github/actions/configure-docker@master
@@ -614,6 +705,8 @@ jobs:
 
       - name: Save caches
         uses: bitcoin/bitcoin/.github/actions/cache/save@master
+        with:
+          provider: gha
 
       - name: Upload built executables
         uses: actions/upload-artifact@v4
@@ -679,7 +772,6 @@ jobs:
   mac-cross:
     name: 'Linux->macOS cross, no tests'
     runs-on: ubuntu-latest
-    if: ${{ vars.SKIP_BRANCH_PUSH != 'true' || github.event_name == 'pull_request' }}
 
     env:
       FILE_ENV: './ci/test/00_setup_env_mac_cross.sh'
@@ -699,6 +791,8 @@ jobs:
       - name: Restore caches
         id: restore-cache
         uses: bitcoin/bitcoin/.github/actions/cache/restore@master
+        with:
+          provider: gha
 
       - name: Configure Docker
         uses: bitcoin/bitcoin/.github/actions/configure-docker@master
@@ -709,6 +803,8 @@ jobs:
 
       - name: Save caches
         uses: bitcoin/bitcoin/.github/actions/cache/save@master
+        with:
+          provider: gha
 
       - name: Upload built executables
         uses: actions/upload-artifact@v4
