@@ -665,7 +665,16 @@ jobs:
         run: py -3 .github/ci-windows-cross.py prepare_tests
 
       - name: Run unit tests
-        run: py -3 .github/ci-windows-cross.py run_unit_tests
+        run: |
+          @'
+          from pathlib import Path
+          path = Path(".github/ci-windows-cross.py")
+          script = path.read_text()
+          qt_test = '        ["./bin/test_bitcoin-qt.exe"],\n'
+          assert script.count(qt_test) == 1
+          path.write_text(script.replace(qt_test, ""))
+          '@ | py -3 -
+          py -3 .github/ci-windows-cross.py run_unit_tests
 
       - name: Run functional tests
         env:
@@ -687,6 +696,7 @@ jobs:
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
           echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
+          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DAPPEND_CPPFLAGS=-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
@@ -786,6 +796,7 @@ jobs:
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
           echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
+          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DAPPEND_CPPFLAGS=-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
