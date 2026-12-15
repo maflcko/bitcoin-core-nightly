@@ -697,7 +697,6 @@ jobs:
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
           echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
-          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DAPPEND_CPPFLAGS=-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
@@ -797,7 +796,6 @@ jobs:
         run: |
           echo 'export DEP_OPTS="DEBUG=1"' >> "$FILE_ENV"
           echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DCMAKE_BUILD_TYPE=Debug"' >> "$FILE_ENV"
-          echo 'export BITCOIN_CONFIG="$BITCOIN_CONFIG -DAPPEND_CPPFLAGS=-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"' >> "$FILE_ENV"
           git --no-pager diff -U55
 
       - name: Configure environment
