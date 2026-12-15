@@ -619,6 +619,16 @@ jobs:
         with:
           provider: gha
 
+      - name: Strip debug info
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes binutils-mingw-w64-x86-64-ucrt
+          find "${BASE_BUILD_DIR}/bin" \
+            "${BASE_BUILD_DIR}/src/secp256k1/bin" \
+            "${BASE_BUILD_DIR}/src/univalue" \
+            -type f \( -name '*.dll' -o -name '*.exe' \) -print0 \
+            | xargs -0r x86_64-w64-mingw32ucrt-strip --strip-debug
+
       - name: Upload built executables
         uses: actions/upload-artifact@v4
         with:
@@ -665,16 +675,7 @@ jobs:
         run: py -3 .github/ci-windows-cross.py prepare_tests
 
       - name: Run unit tests
-        run: |
-          @'
-          from pathlib import Path
-          path = Path(".github/ci-windows-cross.py")
-          script = path.read_text()
-          qt_test = '        ["./bin/test_bitcoin-qt.exe"],\n'
-          assert script.count(qt_test) == 1
-          path.write_text(script.replace(qt_test, ""))
-          '@ | py -3 -
-          py -3 .github/ci-windows-cross.py run_unit_tests
+        run: py -3 .github/ci-windows-cross.py run_unit_tests
 
       - name: Run functional tests
         env:
