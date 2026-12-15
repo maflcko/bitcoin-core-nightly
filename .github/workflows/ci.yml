@@ -643,7 +643,7 @@ jobs:
 
   win-native-test:
     name: 'Windows, test cross-built Depends DEBUG=1'
-    runs-on: windows-2022
+    runs-on: windows-2025
     needs: win-cross
     timeout-minutes: 120
 
