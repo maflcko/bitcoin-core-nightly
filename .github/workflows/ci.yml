@@ -627,7 +627,7 @@ jobs:
             "${BASE_BUILD_DIR}/src/secp256k1/bin" \
             "${BASE_BUILD_DIR}/src/univalue" \
             -type f \( -name '*.dll' -o -name '*.exe' \) -print0 \
-            | xargs -0r x86_64-w64-mingw32ucrt-strip --strip-debug
+            | sudo xargs -0r x86_64-w64-mingw32ucrt-strip --strip-debug
 
       - name: Upload built executables
         uses: actions/upload-artifact@v4
